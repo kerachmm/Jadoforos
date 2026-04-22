@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>JadoForos</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#0f172a;
+  color:white;
+  margin:0;
+  padding:20px;
+}
+
+.container{
+  max-width:700px;
+  margin:auto;
+}
+
+h1{
+  text-align:center;
+}
+
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin:5px 0;
+  border-radius:8px;
+  border:none;
+}
+
+button{
+  padding:10px;
+  background:#22c55e;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  color:white;
+}
+
+.post{
+  background:#1e293b;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>JadoForos</h1>
+
+  <input id="username" placeholder="Tu nombre">
+  <textarea id="content" placeholder="Escribe algo..."></textarea>
+  <button onclick="addPost()">Publicar</button>
+
+  <div id="posts"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore.js";
+
+// 🔥 TU CONFIG (ya puesta)
+const firebaseConfig = {
+  apiKey: "AIzaSyBQC43S9Oc3jrklREwsMHLygeFZVusW-Zo",
+  authDomain: "jadoforos.firebaseapp.com",
+  projectId: "jadoforos",
+  storageBucket: "jadoforos.firebasestorage.app",
+  messagingSenderId: "542763987279",
+  appId: "1:542763987279:web:aeec2d7678f2ab4012153a"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// 👇 TU COLECCIÓN
+const postsRef = collection(db, "jadoforos");
+
+// 📤 Publicar post
+window.addPost = async function(){
+  const user = document.getElementById("username").value.trim();
+  const text = document.getElementById("content").value.trim();
+
+  if(!user || !text){
+    alert("Rellena todo");
+    return;
+  }
+
+  await addDoc(postsRef,{
+    user,
+    text,
+    time: Date.now()
+  });
+
+  document.getElementById("content").value = "";
+};
+
+// 📡 Leer posts en tiempo real
+onSnapshot(postsRef,(snapshot)=>{
+  const container = document.getElementById("posts");
+  container.innerHTML="";
+
+  snapshot.forEach(doc=>{
+    const p = doc.data();
+    container.innerHTML += `
+      <div class="post">
+        <b>${p.user}</b><br>
+        ${p.text}
+      </div>
+    `;
+  });
+});
+</script>
+
+</body>
+</html>
